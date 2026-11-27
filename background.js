@@ -371,6 +371,12 @@ async function route(method, params, deadline) {
       return cookiesGet(params);
     case "assets.fetch":
       return assetsFetch(params);
+    case "anchor.inject":
+      return anchorInject(params);
+    case "anchor.remove":
+      return anchorRemove(params);
+    case "anchor.query":
+      return anchorQuery(params);
     default:
       throw bridgeError(CODES.UNSUPPORTED, `unsupported method: ${method || "(missing)"}`);
   }
@@ -915,6 +921,48 @@ async function assetsFetch(params) {
   const blob = await response.blob();
   const mime = blob.type || response.headers.get("content-type") || "application/octet-stream";
   return uploadBlob(blob, mime);
+}
+
+// ---- 矩形边框锚点（路线图 6.2）----
+
+async function anchorInject(params) {
+  const selector = typeof params.selector === "string" ? params.selector.trim() : "";
+  if (!selector) throw bridgeError(CODES.UNSUPPORTED, "anchor.inject 需要 selector 参数");
+  const tab = await activeTab();
+  await injectScripts(tab.id, ["content/anchor.js"]);
+  const ack = await withDeadline(
+    chrome.tabs.sendMessage(tab.id, {
+      type: MSG.ANCHOR_INJECT,
+      params: { selector }
+    }),
+    5000,
+    CODES.TIMEOUT
+  );
+  if (!ack || ack.ok !== true) {
+    throw bridgeError(CODES.ACTION_FAILED, (ack && ack.error) || "锚点注入失败");
+  }
+  return { ok: true };
+}
+
+async function anchorRemove(_params) {
+  const tab = await activeTab();
+  try {
+    const ack = await chrome.tabs.sendMessage(tab.id, { type: MSG.ANCHOR_REMOVE });
+    return ack && ack.ok === true ? { ok: true } : { ok: false };
+  } catch {
+    // 内容脚本未注入或页面已刷新，视为成功移除。
+    return { ok: true };
+  }
+}
+
+async function anchorQuery(_params) {
+  const tab = await activeTab();
+  try {
+    const result = await chrome.tabs.sendMessage(tab.id, { type: MSG.ANCHOR_QUERY });
+    return result || { ok: true, visible: false };
+  } catch {
+    return { ok: true, visible: false };
+  }
 }
 
 async function testConnection() {
