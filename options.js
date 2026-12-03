@@ -107,8 +107,10 @@ async function pair() {
   try {
     const endpoint = normalizeEndpoint(endpointInput.value);
     if (!endpoint) throw new Error("请填写合法的本机地址，如 127.0.0.1:38124");
-    const code = codeInput.value.trim();
-    if (!/^\d{6}$/.test(code)) throw new Error("配对码必须是 6 位数字");
+    const apiKey = codeInput.value.trim();
+    if (!apiKey.startsWith("mk_live_")) {
+      throw new Error("请填写服务器 API Key（mk_live_…，账户中心 → API Key）");
+    }
 
     const target = pairUrl(endpoint);
     if (!target) throw new Error("配对地址无效");
@@ -118,14 +120,14 @@ async function pair() {
       response = await fetch(target, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, client: "chrome" })
+        body: JSON.stringify({ api_key: apiKey, client: "chrome" })
       });
     } catch (err) {
       throw new Error(`无法连接配对服务：${err && err.message ? err.message : err}`);
     }
 
     if (response.status === 401) {
-      throw new Error("配对码错误或已过期；连续失败会被限速，请稍后再试");
+      throw new Error("API Key 无效、已过期或不属于当前登录账号；连续失败会被限速，请稍后再试");
     }
     if (!response.ok) {
       throw new Error(`配对失败：HTTP ${response.status}`);
@@ -190,8 +192,5 @@ saveButton.addEventListener("click", () => {
   saveEndpoint(true).catch((err) => showNotice(err.message, "error"));
 });
 testButton.addEventListener("click", test);
-codeInput.addEventListener("input", () => {
-  codeInput.value = codeInput.value.replace(/\D/g, "").slice(0, 6);
-});
 
 load().catch((err) => showNotice(err.message, "error"));

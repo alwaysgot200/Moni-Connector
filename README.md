@@ -19,7 +19,7 @@ content/picker.js    元素拾取器（绿色高亮、Esc 结束、最多 50 个
 content/selector.js  选择器批量采集 / 重新解析 / 右键元素描述
 content/fetch.js     页面上下文取图并直传本地上传端点
 popup.html/js        连接状态、桥端口、可选权限开关
-options.html/js      配对表单（host:port + 6 位配对码）、保存、连接测试
+options.html/js      配对表单（host:port + API Key）、保存、连接测试
 docs/protocol.md     帧格式、方法清单、错误码
 tests/*.test.mjs     node:test 单测
 ```
@@ -35,15 +35,17 @@ tests/*.test.mjs     node:test 单测
 
 ## 配对
 
-1. 启动 RustMoni 桌面端，打开浏览器桥，界面会显示 6 位配对码与实际端口
-   （默认上传/配对端口 `38124`，WebSocket 端口 `38123`）。
-2. 右键扩展图标 →「选项」，或从弹窗点击「打开配对设置」。
-3. 填写 `host:port`（默认 `127.0.0.1:38124`）与 6 位配对码，点击「配对并连接」。
-4. 配对成功后扩展会保存长期 token，并立即发起 WebSocket 连接；
+1. 启动 RustMoni 桌面端（需已登录），打开浏览器桥（默认上传/配对端口 `38124`，
+   WebSocket 端口 `38123`）。
+2. 在账户中心签发 API Key（`mk_live_…`），或使用已签发的 key。
+3. 右键扩展图标 →「选项」，或从弹窗点击「打开配对设置」，填写 `host:port`
+   （默认 `127.0.0.1:38124`）与 API Key，点击「配对并连接」。
+4. 配对成功后扩展会保存换来的本地 token，并立即发起 WebSocket 连接；
    之后每次 Service Worker 唤醒都会从 `chrome.storage.local` 恢复配置并重连。
 5. 「连接测试」会当前配置建立一次握手并返回结果。
 
-> 桌面端重启后 token 不变；若桌面端重新配对/轮换了 token，需要在扩展里重新配对。
+> 6 位配对码已取消（1.2.0 起）：key 必须属于当前登录的 RustMoni 账号，长期 key
+> 只存 RustMoni 侧系统钥匙串。桌面端轮换旧版 token 后，需要在扩展里重新配对。
 
 ## 页面访问（activeTab）
 

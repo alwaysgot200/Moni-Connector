@@ -89,9 +89,9 @@
               placeholder="127.0.0.1:38124" />
           </label>
           <label>
-            6 位配对码
-            <input id="codeInput" type="text" inputmode="numeric" maxlength="6" autocomplete="off"
-              placeholder="000000" />
+            API Key（账户中心 → API Key）
+            <input id="codeInput" type="password" maxlength="128" autocomplete="off"
+              placeholder="mk_live_…" />
           </label>
         </div>
         <div class="row">
@@ -115,7 +115,8 @@
           <dd id="tokenState">—</dd>
         </dl>
         <p class="note">
-          在 RustMoni 桌面端打开「浏览器桥」后会显示 6 位配对码与实际端口。
+          用当前登录 RustMoni 账号的 API Key 配对（6 位配对码已取消）；长期 key 只存
+          RustMoni 侧系统钥匙串，本扩展只保存换来的本地 token。
           token 只保存在 <code>chrome.storage.local</code>，页面不回显，也不会拼进 URL。
           修改地址后需要重新配对。
         </p>
